@@ -576,7 +576,7 @@ apply_storage_plan(){
 }
 
 select_storage(){
-  local root_gib available_gib root_fstype root_disk root_disk_gib=unknown root_eligible=true default_choice=1 choice root_choice root_reason
+  local root_gib available_gib root_fstype root_disk root_disk_gib=unknown root_eligible=true default_choice=1 choice root_choice
   local disk_root_difference=0 capacity_note=
   require_storage_inspection_tools
   root_gib=$(root_capacity_gib); available_gib=$(root_available_gib); root_disk=$(root_parent_disk || true)
@@ -591,7 +591,7 @@ select_storage(){
     if [[ -n $root_disk ]]; then default_choice=2; else default_choice=3; fi
   fi
   while true; do
-    section 'Longhorn storage'
+    section 'Longhorn — Choose where to store application data'
     cat <<EOF
 Detected storage
   Root filesystem: ${root_gib} GiB total, ${available_gib} GiB available (${root_fstype})
@@ -600,18 +600,20 @@ Detected storage
 ${capacity_note}
 Storage guidance
 
-Root filesystem [NOT RECOMMENDED$($root_eligible || printf ' AND UNAVAILABLE')]
+Share Ubuntu's root filesystem [NOT RECOMMENDED$($root_eligible || printf ' AND UNAVAILABLE')]
    Requires ext4/XFS, ${LONGHORN_ROOT_MIN_GIB} GiB total and ${LONGHORN_ROOT_MIN_AVAILABLE_GIB} GiB available.
    Detected: ${root_fstype}, ${root_gib} GiB total and ${available_gib} GiB available.
    Risk: Longhorn shares capacity and the physical failure domain with the OS.
    Its ${LONGHORN_ROOT_RESERVED_PERCENT}% OS reservation is a scheduling rule, not a hard quota.
 
-Separate storage on the OS disk [RECOMMENDED]
+Create separate storage on Ubuntu's existing disk
+   Uses available LVM space or unallocated disk space; no extra drive needed.
    The installer detects both physical unallocated space and free Linux LVM
    extents, recommends a size, and never shrinks or moves existing data.
    This isolates capacity from root, but still shares the physical disk.
 
-Separate physical or virtual disk [RECOMMENDED FOR BEST ISOLATION]
+Use another physical disk or virtual drive
+   Requires an additional empty disk, separate from Ubuntu's disk.
    Best isolation. SSD or NVMe is recommended. The disk must be empty.
    ${LONGHORN_DATA_RECOMMENDED_GIB} GiB is recommended.
    The ${LONGHORN_DATA_MIN_GIB} GiB installer floor is intended only for small labs.
@@ -619,19 +621,18 @@ Separate physical or virtual disk [RECOMMENDED FOR BEST ISOLATION]
 All separate storage is mounted by UUID at $LONGHORN_STANDARD_PATH.
 EOF
     printf '\n'
-    root_choice='Root filesystem - simplest [Not recommended - shares OS disk]'
+    root_choice="Share Ubuntu's root filesystem — No separate volume"
     if ! $root_eligible; then
       if [[ $root_fstype != ext4 && $root_fstype != xfs ]]; then
-        root_reason="needs ext4 or XFS, found $root_fstype"
+        root_choice="${MENU_DISABLED_PREFIX}Share Ubuntu's root filesystem — No separate volume — unavailable with current root filesystem type"
       else
-        root_reason="needs ${LONGHORN_ROOT_MIN_GIB} GiB total and ${LONGHORN_ROOT_MIN_AVAILABLE_GIB} GiB free"
+        root_choice="${MENU_DISABLED_PREFIX}Share Ubuntu's root filesystem — No separate volume — unavailable with current root size"
       fi
-      root_choice="${MENU_DISABLED_PREFIX}Root filesystem [Unavailable - $root_reason]"
     fi
-    menu_select choice 'Choose Longhorn storage' "$default_choice" \
+    menu_select choice 'Longhorn — Choose where to store application data' "$default_choice" \
       "$root_choice" \
-      'Separate OS-disk storage [Recommended - space isolation]' \
-      'Separate physical or virtual disk [Recommended - best isolation]'
+      "Create separate storage on Ubuntu's existing disk — Uses available LVM space or unallocated disk space; no extra drive needed" \
+      "Use another physical disk or virtual drive — Requires an additional empty disk, separate from Ubuntu's disk"
     case $choice in
       1) if select_root_storage; then return; fi;;
       2) if select_os_disk_partition; then return; fi;;

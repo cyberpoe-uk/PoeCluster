@@ -401,7 +401,7 @@ new_cluster(){
   [[ $K3S_INSTALLED == no && ! -f $CONFIG_FILE ]] || die 'Existing K3s detected. Use validate/repair. Refusing to initialize over it.'
   if use_longhorn; then [[ $LONGHORN_DATA_PRESENT == no ]] || die 'Existing Longhorn data was found. Refusing to initialize a new cluster over it.'; fi
   section 'Final confirmation'
-  confirm 'Apply this installation plan?' || { skip 'Cancelled'; return; }
+  confirm_yes 'Apply this installation plan?' || { skip 'Cancelled'; return; }
 
   phase 3 8 'Preparing storage, hostname and protected installer state'
   prepare_storage_host
@@ -450,7 +450,7 @@ join_cluster(){
   fi
   if use_longhorn; then [[ $LONGHORN_DATA_PRESENT == no ]] || die 'Existing Longhorn data was found. Refusing to join over it without manual recovery review.'; fi
   section 'Final confirmation'
-  confirm 'Apply this installation plan?' || { JOIN_TOKEN=; skip 'Cancelled'; return; }
+  confirm_yes 'Apply this installation plan?' || { JOIN_TOKEN=; skip 'Cancelled'; return; }
 
   phase 3 8 'Preparing storage, clients and protected installer state'
   prepare_storage_host
@@ -503,7 +503,7 @@ join_agent(){
   fi
   if use_longhorn; then [[ $LONGHORN_DATA_PRESENT == no ]] || die 'Existing Longhorn data was found. Refusing to join over it without manual recovery review.'; fi
   section 'Final confirmation'
-  confirm 'Apply this installation plan?' || { JOIN_TOKEN=; skip 'Cancelled'; return; }
+  confirm_yes 'Apply this installation plan?' || { JOIN_TOKEN=; skip 'Cancelled'; return; }
 
   phase 3 7 'Preparing storage, clients and protected installer state'
   prepare_storage_host

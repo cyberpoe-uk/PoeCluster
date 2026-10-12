@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v1.1.1 - 12-10-2026
+
+- Clarify the Longhorn storage menu with plain-language choices for sharing
+  Ubuntu's root filesystem, creating separate storage on its existing disk,
+  or using another physical disk or virtual drive.
+- Default the final installation-plan confirmation to Yes for new managers,
+  joining managers, and joining workers.
+
 ## v1.1.0 - 21-09-2026
 
 - Add a guarded, idempotent Argo CD GitOps workflow as option 9 and offer it
