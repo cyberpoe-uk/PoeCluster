@@ -1,35 +1,33 @@
-# K3sDeploy
-
 <p align="center">
-  <img src="assets/k3sdeploylogo.png" alt="K3sDeploy logo" width="500">
+  <img src="assets/PoeClusterlogo.png" alt="PoeCluster logo" width="500">
 </p>
 
 
 ## Build and recover a K3s cluster with guided choices
 
-K3sDeploy is an interactive installer for building and maintaining small to big highly available K3s clusters. It is designed for beginners who want clear explanations, visible safety checks and sensible defaults without having to memorize every Kubernetes command.
+PoeCluster is an interactive installer for building and maintaining small to big highly available K3s clusters. It is designed for beginners who want clear explanations, visible safety checks and sensible defaults without having to memorize every Kubernetes command.
 
 The recommended profile installs a highly available Kubernetes API with
 kube-vip, application addresses with MetalLB, ingress with Traefik, and
 replicated persistent storage with Longhorn. The advanced profile can use K3s
 ServiceLB, shared NFS, local-path storage, or externally managed components.
 
-K3sDeploy can create the first manager, join more managers or workers, promote
+PoeCluster can create the first manager, join more managers or workers, promote
 a worker, validate a cluster, repair safe local differences, and guide guarded
 embedded-etcd recovery. After the control plane is ready, it can also install
 the pinned Argo CD HA deployment GUI. It installs one node at a time, so you
 stay in control of every machine and every destructive storage decision.
 
 
-## How to Launch K3sDeploy - Recommended
+## How to Launch PoeCluster - Recommended
 
 On your first node, run:
 
 ```bash
-bash <(curl -fsSL https://cyberpoe.uk/k3sdeploy-latest)
+bash <(curl -fsSL https://cyberpoe.uk/PoeCluster-latest)
 ```
 
-The launcher finds and downloads the newest stable version tag to a temporary directory and then opens the interactive menu. The temporary files are removed when K3sDeploy closes. If Git is missing, the user will be asked to accept the download and installation of Git.
+The launcher finds and downloads the newest stable version tag to a temporary directory and then opens the interactive menu. The temporary files are removed when PoeCluster closes. If Git is missing, the user will be asked to accept the download and installation of Git.
 
 Run the same command on the next node and select the appropriate join option.
 
@@ -40,12 +38,12 @@ Clone the repository if you want to inspect the complete project, keep a local
 copy, or run its tests:
 
 ```bash
-git clone https://github.com/cyberpoe-uk/K3sDeploy.git
-cd K3sDeploy
+git clone https://github.com/cyberpoe-uk/PoeCluster.git
+cd PoeCluster
 ./k3s-bootstrap.sh
 ```
 
-Downloading only `k3s-bootstrap.sh` will not work because K3sDeploy is a
+Downloading only `k3s-bootstrap.sh` will not work because PoeCluster is a
 multi-file project.
 
 When using a cloned copy of the repository, view the available command-line options with:
@@ -56,10 +54,10 @@ When using a cloned copy of the repository, view the available command-line opti
 
 ## Installer choices
 
-K3sDeploy first asks whether you want the recommended or advanced profile. 
+PoeCluster first asks whether you want the recommended or advanced profile. 
 
 <p align="left">
-  <img src="assets/k3sdeploy-launch-screen.jpg" alt="K3sDeploy launcher" width="500">
+  <img src="assets/PoeCluster-launch-screen.jpg" alt="PoeCluster launcher" width="500">
 </p>
 
 The recommended profile is the simplest supported path and uses the components
@@ -78,12 +76,12 @@ below.
 The Recommended menu provides:
 
 <p align="left">
-  <img src="assets/k3sdeploy-options.jpg" alt="K3sDeploy options" width="500">
+  <img src="assets/PoeCluster-options.jpg" alt="PoeCluster options" width="500">
 </p>
 
 Run option 1 only on the first manager. Run option 2 on the next manager nodes,
 one at a time, using the same API VIP and server token. Run option 3 on each
-remaining worker. K3sDeploy verifies the endpoint and token before preparing a
+remaining worker. PoeCluster verifies the endpoint and token before preparing a
 joining node.
 
 Every workflow shows a plan before making changes. Unavailable choices remain
@@ -110,10 +108,10 @@ manager before treating the control plane as highly available.
 ## Prepare every node first
 
 Start every new cluster node from a fresh Ubuntu Server 24.04 LTS installation.
-Do not deploy the installer onto a machine containing an old K3s installation or Longhorn data. K3sDeploy detects existing state and
+Do not deploy the installer onto a machine containing an old K3s installation or Longhorn data. PoeCluster detects existing state and
 blocks fresh create or join operations to protect it.
 
-After a node has joined the cluster, you can run K3sDeploy again on that node
+After a node has joined the cluster, you can run PoeCluster again on that node
 for validation, repair, promotion, or disaster recovery. The fresh-installation
 requirement applies when initially adding a machine to the cluster.
 
@@ -128,7 +126,7 @@ Each node needs:
 - An `amd64` or `arm64` processor.
 
 For Longhorn, the safest choice is a separate empty physical or virtual disk.
-K3sDeploy recommends at least 100 GiB for general use. It can also create a
+PoeCluster recommends at least 100 GiB for general use. It can also create a
 separate LVM volume or partition from genuinely free OS-disk space. Shared-root
 storage requires an ext4 or XFS root filesystem of at least 120 GiB with at
 least 60 GiB free, and is clearly marked as not recommended.
@@ -146,12 +144,12 @@ network.
 
 ## Deploy services with Argo CD
 
-After three managers are Ready, K3sDeploy offers to install the pinned Argo CD
+After three managers are Ready, PoeCluster offers to install the pinned Argo CD
 HA profile. You can also run option 9 later from any healthy manager. The
 workflow installs Argo CD once for the cluster, waits for every HA workload,
 and exposes its HTTPS GUI through a private MetalLB address.
 
-K3sDeploy does not create a GitLab repository or store GitLab credentials. In
+PoeCluster does not create a GitLab repository or store GitLab credentials. In
 the Argo CD GUI, connect your repository with a read-only deploy token or SSH
 deploy key, then create Applications that point to the service directories in
 Git. Argo CD continuously compares those definitions with the cluster and can
@@ -181,7 +179,7 @@ make local-path data unavailable.
 ## Backups and disaster recovery
 
 K3s creates and retains its native scheduled embedded-etcd snapshots on every
-manager. K3sDeploy leaves that schedule under K3s control and adds compressed,
+manager. PoeCluster leaves that schedule under K3s control and adds compressed,
 bounded snapshots after important milestones such as a successful manager join
 or quorum recovery. These snapshots protect Kubernetes objects such as
 Deployments, Services, ConfigMaps, Secrets, Helm state, and PVC definitions.
@@ -203,7 +201,7 @@ coordinated Kubernetes and application-data backup.
 
 ## Safety behavior
 
-K3sDeploy is intentionally cautious:
+PoeCluster is intentionally cautious:
 
 - Existing K3s and Longhorn state blocks fresh installation workflows.
 - Join tokens are entered in a hidden field and are not stored in installer state.
@@ -217,7 +215,7 @@ K3sDeploy is intentionally cautious:
 
 Successful workflows finish with a health report, a summary of what changed,
 recommended next steps, and the protected log location. If an input or system
-condition is recoverable, K3sDeploy explains it and returns to the menu.
+condition is recoverable, PoeCluster explains it and returns to the menu.
 
 ## Validation and troubleshooting
 
@@ -234,7 +232,7 @@ For additional troubleshooting details, review the newest log under:
 
 ## Known limitations
 
-K3sDeploy installs one node at a time and does not remotely orchestrate a whole
+PoeCluster installs one node at a time and does not remotely orchestrate a whole
 fleet. Server and agent tokens must be entered manually. It does not configure
 firewalls, routers, DNS servers, DHCP servers, external load balancers, or
 arbitrary CSI providers.
@@ -243,14 +241,14 @@ Snapshot restore currently discovers local K3s snapshots. Longhorn backup-target
 configuration and complete persistent-volume restoration are not automated yet.
 MetalLB `v0.16.1` matches the validated profile but includes a gRPC dependency
 with a reported fixable vulnerability. A patched stable MetalLB release is not
-available yet. When MetalLB publishes one, I will validate it with K3sDeploy and
-update the pinned version. K3sDeploy does not use a floating `latest` version
+available yet. When MetalLB publishes one, I will validate it with PoeCluster and
+update the pinned version. PoeCluster does not use a floating `latest` version
 because an unreviewed dependency change could make installations inconsistent.
 
 
 ## Development note
 
-I developed K3sDeploy with the help of AI tools under my direct supervision.
+I developed PoeCluster with the help of AI tools under my direct supervision.
 AI helps me build and test the installer faster and more efficiently while I
 work a full-time job and continue learning coding and scripting. I review the
 changes, test the workflows, and make the final decisions for the project.
