@@ -193,19 +193,32 @@ menu_select(){
   printf '\n'
 }
 show_banner(){
-  local yellow= reset=
-  yellow=$(colour '1;33'); reset=$(colour 0)
-  printf '%b' "$yellow"
-  cat <<'EOF'
- _  __ _____      ____             _
-| |/ /|___ / ___ |  _ \  ___ _ __ | | ___  _   _
-| ' /   |_ \/ __|| | | |/ _ \ '_ \| |/ _ \| | | |
-| . \  ___) \__ \| |_| |  __/ |_) | | (_) | |_| |
-|_|\_\|____/|___/|____/ \___| .__/|_|\___/ \__, |
-                             |_|             |___/
-EOF
-  printf '\n[K3SDEPLOY] Launching K3sDeploy %s...\n' "$VERSION"
-  printf 'Safe, guided K3s cluster installation and node management\n%b' "$reset"
+  local width=${COLUMNS:-80} white yellow reset row
+  if [[ -t 1 ]]; then width=$(tput cols 2>/dev/null) || width=${COLUMNS:-80}; fi
+  white=$(colour '1;97'); yellow=$(colour '1;33'); reset=$(colour 0)
+  printf '\n'
+  if [[ $width =~ ^[0-9]+$ ]] && ((width >= 60)); then
+    local -a poe=(
+      '    ____             '
+      '   / __ \____  ___  '
+      '  / /_/ / __ \/ _ \'
+      ' / ____/ /_/ /  __'
+      '/_/    \____/\___/'
+    )
+    local -a cluster=(
+      '________           __'
+      '/ ____/ /_  _______/ /____  _____'
+      '/ /   / / / / / ___/ __/ _ \/ ___/'
+      '/ /___/ / /_/ (__  ) /_/  __/ /'
+      '\____/_/\__,_/____/\__/\___/_/'
+    )
+    for ((row=0; row<5; row++)); do
+      printf '  %s%s%s%s%s\n' "$white" "${poe[row]}" "$yellow" "${cluster[row]}" "$reset"
+    done
+    printf '\n'
+  fi
+  printf '  %sPoe%sCluster%s  %s\n' "$white" "$yellow" "$reset" "$VERSION"
+  printf '  K3s installer and node management\n\n'
 }
 die(){ error "$*"; exit 1; }
 on_error(){ local rc=$? line=$1; error "Failed at line $line (exit $rc). Log: $LOG_FILE"; exit "$rc"; }

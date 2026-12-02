@@ -101,7 +101,7 @@ set_recommended_profile
 assert_eq "$LOAD_BALANCER_MODE" metallb
 assert_eq "$STORAGE_PROVIDER" longhorn
 banner_output=$(show_banner)
-assert_ok grep -q 'K3SDEPLOY.*K3sDeploy' <<<"$banner_output"
+assert_ok grep -q 'PoeCluster.*v' <<<"$banner_output"
 K3SDEPLOY_PLAIN_MENU=1
 K3S_INSTALLED=yes
 menu_output_file=$(mktemp -t k3sdeploy-main-menu-XXXXXX)
