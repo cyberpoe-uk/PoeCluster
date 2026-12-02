@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/PoeClusterlogo.png" alt="PoeCluster logo" width="500">
+  <img src="assets/poecluster-logo.png" alt="PoeCluster logo" width="500">
 </p>
 
 
