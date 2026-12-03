@@ -14,7 +14,7 @@ more managers or workers, or check the health of an existing installation.
 On the server you want to set up, run this as a normal user with sudo access:
 
 ```bash
-bash <(curl -fsSL https://cyberpoe.uk/k3sdeploy-latest)
+bash <(curl -fsSL https://cyberpoe.uk/poecluster-latest)
 ```
 
 The launcher downloads the latest stable release and opens the menu. If Git
@@ -30,10 +30,10 @@ PoeCluster:
 ```bash
 git clone https://github.com/cyberpoe-uk/PoeCluster.git PoeCluster
 cd PoeCluster
-./k3s-bootstrap.sh --help
+./poecluster-bootstrap.sh --help
 ```
 
-Run `./k3s-bootstrap.sh --dry-run` to review intended changes. Some checks
+Run `./poecluster-bootstrap.sh --dry-run` to review intended changes. Some checks
 can still read the node or query the cluster in this mode.
 
 ## Plan your cluster

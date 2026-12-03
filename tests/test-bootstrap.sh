@@ -91,12 +91,12 @@ git() {
         'd refs/tags/v1.10.0' \
         'e refs/tags/nightly'
 }
-assert_eq "$(latest_stable_tag)" 'v1.10.0'
+assert_eq "$(stable_tags)" "$(printf '%s\n' v1.10.0 v1.2.0 v0.9.0)"
 
 git() {
     printf '%s\n' 'a refs/tags/v1.2.0-rc1' 'b refs/tags/nightly'
 }
-assert_eq "$(latest_stable_tag)" ''
+assert_eq "$(stable_tags)" ''
 
 assert_ok bash -n "$ROOT/k3sdeploy-latest.sh"
 

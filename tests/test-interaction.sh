@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-# shellcheck source=../k3s-bootstrap.sh
-source "$ROOT/k3s-bootstrap.sh"
+# shellcheck source=../poecluster-bootstrap.sh
+source "$ROOT/poecluster-bootstrap.sh"
 
 pass=0
 fail=0

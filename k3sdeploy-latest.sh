@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# K3sDeploy latest stable-release bootstrapper.
-# This file is also published at https://cyberpoe.uk/k3sdeploy-latest.
+# PoeCluster latest stable-release bootstrapper.
+# This file is also published at https://cyberpoe.uk/poecluster-latest.
 
 set -Eeuo pipefail
 
@@ -14,15 +14,15 @@ enable_launcher_colours() { YELLOW='\033[1;33m'; GREEN='\033[0;32m'; RED='\033[0
 disable_launcher_colours() { YELLOW=; GREEN=; RED=; NC=; }
 if [[ ! -t 1 || ${TERM:-dumb} == dumb || -n ${NO_COLOR:-} ]]; then disable_launcher_colours; fi
 
-readonly REPOSITORY_URL="${K3S_DEPLOY_REPOSITORY_URL:-https://github.com/cyberpoe-uk/K3sDeploy.git}"
+readonly REPOSITORY_URL="${POECLUSTER_REPOSITORY_URL:-${K3S_DEPLOY_REPOSITORY_URL:-https://github.com/cyberpoe-uk/PoeCluster.git}}"
 TEMP_DIR=""
 
-info() { printf '%b\n' "${YELLOW}[K3SDEPLOY]${NC} $*"; }
+info() { printf '%b\n' "${YELLOW}[POECLUSTER]${NC} $*"; }
 success() { printf '%b\n' "${GREEN}[SUCCESS]${NC} $*"; }
 die() { printf '%b\n' "${RED}[ERROR]${NC} $*" >&2; exit 1; }
 
 cleanup() {
-    if [[ -n "$TEMP_DIR" && -d "$TEMP_DIR" && "$TEMP_DIR" == /tmp/k3sdeploy-installer-* ]]; then
+    if [[ -n "$TEMP_DIR" && -d "$TEMP_DIR" && "$TEMP_DIR" == /tmp/poecluster-installer-* ]]; then
         rm -rf -- "$TEMP_DIR"
     fi
 }
@@ -87,8 +87,8 @@ ensure_git_dependency() {
         return 0
     fi
 
-    info "Git is needed to download the latest tagged K3sDeploy release."
-    info "With your approval, ${OS_NAME} will install Git before the K3sDeploy menu opens."
+    info "Git is needed to download the latest tagged PoeCluster release."
+    info "With your approval, ${OS_NAME} will install Git before the PoeCluster menu opens."
     info "sudo may request your password. The launcher itself continues as your normal user."
     if ! read -rp "Install Git and continue? [Y/n]: " answer ||
         [[ -n "$answer" && ! "$answer" =~ ^([Yy]|[Yy][Ee][Ss])$ ]]; then
@@ -100,7 +100,7 @@ ensure_git_dependency() {
     package_install_git || die "Git installation failed on ${OS_NAME}."
 }
 
-latest_stable_tag() {
+stable_tags() {
     local remote_tags
 
     remote_tags=$(git ls-remote --tags --refs "$REPOSITORY_URL") ||
@@ -110,12 +110,11 @@ latest_stable_tag() {
         sub("refs/tags/", "", $2)
         if ($2 ~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/) print $2
     }' <<< "$remote_tags" |
-        sort -V |
-        tail -n 1
+        sort -Vr
 }
 
 main() {
-    local tag release_version argument colour_choice=auto
+    local tags tag release_version entrypoint argument colour_choice=auto
     trap cleanup EXIT
 
     for argument in "$@"; do
@@ -129,45 +128,54 @@ main() {
         off) disable_launcher_colours ;;
     esac
 
-    info "Starting the K3sDeploy launcher."
+    info "Starting the PoeCluster launcher."
     info "It will download the latest stable tagged release and open its interactive menu."
 
-    detect_operating_system || die "K3sDeploy could not identify this operating system from /etc/os-release."
-    [[ $OS_PACKAGE_MANAGER != unsupported ]] || die "K3sDeploy detected $OS_NAME, but automatic dependency installation supports apt, dnf, yum, and zypper. Install Git manually or use a supported system."
+    detect_operating_system || die "PoeCluster could not identify this operating system from /etc/os-release."
+    [[ $OS_PACKAGE_MANAGER != unsupported ]] || die "PoeCluster detected $OS_NAME, but automatic dependency installation supports apt, dnf, yum, and zypper. Install Git manually or use a supported system."
     [[ $EUID -ne 0 ]] ||
-        die "Run this launcher as a normal user, without sudo. K3sDeploy requests sudo only when needed."
+        die "Run this launcher as a normal user, without sudo. PoeCluster requests sudo only when needed."
     command -v sudo >/dev/null 2>&1 ||
-        die "sudo is required. Add this user to the sudo group before running K3sDeploy."
+        die "sudo is required. Add this user to the sudo group before running PoeCluster."
 
     ensure_git_dependency || return 0
 
-    info "Finding the latest stable K3sDeploy release..."
-    tag=$(latest_stable_tag)
-    [[ -n "$tag" ]] ||
+    info "Finding the latest stable PoeCluster release..."
+    tags=$(stable_tags)
+    [[ -n "$tags" ]] ||
         die "No stable version tag was found. A maintainer must publish a tag such as v0.1.0."
-    info "Latest stable release: ${tag}"
 
-    TEMP_DIR=$(mktemp -d -t k3sdeploy-installer-XXXXXX)
-    info "Downloading ${tag} to a temporary directory..."
-    git clone \
-        --depth=1 \
-        --branch "$tag" \
-        -c advice.detachedHead=false \
-        "$REPOSITORY_URL" \
-        "$TEMP_DIR" || die "K3sDeploy ${tag} could not be downloaded."
+    while IFS= read -r tag; do
+        TEMP_DIR=$(mktemp -d -t poecluster-installer-XXXXXX)
+        info "Downloading ${tag} to a temporary directory..."
+        git clone \
+            --depth=1 \
+            --branch "$tag" \
+            -c advice.detachedHead=false \
+            "$REPOSITORY_URL" \
+            "$TEMP_DIR" || die "PoeCluster ${tag} could not be downloaded."
 
-    [[ -r "$TEMP_DIR/VERSION" ]] || die "The downloaded release has no VERSION file."
-    [[ -r "$TEMP_DIR/k3s-bootstrap.sh" ]] ||
-        die "The downloaded release has no k3s-bootstrap.sh entry point."
+        release_version=
+        entrypoint="$TEMP_DIR/poecluster-bootstrap.sh"
+        if [[ ! -r "$entrypoint" ]]; then
+            entrypoint="$TEMP_DIR/k3s-bootstrap.sh"
+        fi
+        if [[ -r "$TEMP_DIR/VERSION" && -r "$entrypoint" ]]; then
+            release_version=$(tr -d '[:space:]' < "$TEMP_DIR/VERSION")
+        fi
+        if [[ -n "$release_version" && "${release_version#v}" == "${tag#v}" ]]; then
+            break
+        fi
+        printf 'Skipping PoeCluster %s: missing installer files or mismatched VERSION (%s).\n' \
+            "$tag" "${release_version:-missing}" >&2
+        cleanup
+        TEMP_DIR=
+    done <<< "$tags"
 
-    release_version=$(tr -d '[:space:]' < "$TEMP_DIR/VERSION")
-    [[ -n "$release_version" ]] || die "The downloaded release has an empty VERSION file."
-    [[ "${release_version#v}" == "${tag#v}" ]] ||
-        die "Release verification failed: tag ${tag} does not match VERSION ${release_version}."
-
-    info "Launching K3sDeploy ${release_version} as user $(id -un)..."
-    bash "$TEMP_DIR/k3s-bootstrap.sh" "$@"
-    success "K3sDeploy ${release_version} finished."
+    [[ -n "$TEMP_DIR" ]] || die "No stable PoeCluster release passed verification."
+    info "Launching PoeCluster ${release_version} as user $(id -un)..."
+    bash "$entrypoint" "$@"
+    success "PoeCluster ${release_version} finished."
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
